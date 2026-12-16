@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi Surat Resmi</title>
+<style>
+:root{--ink:#0F2A43;--ink2:#1D4A72;--paper:#fff;--stamp:#C92D24;--gold:#F5B82E;--ok:#16844A;--bad:#C92D24;--tx:#10202E;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS","Segoe UI",Verdana,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#06121F;font-family:var(--sans);color:#fff;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:radial-gradient(ellipse at 20% 0%,var(--ink2),var(--ink) 70%);overflow:hidden}
+.scr{display:none;position:absolute;inset:0;padding:40px 60px;flex-direction:column}
+.scr.on{display:flex}
+h1,h2,h3{font-family:var(--serif)}
+.btn{min-height:60px;padding:0 36px;border:0;border-radius:14px;background:var(--gold);color:#1B1300;font:700 24px var(--sans);cursor:pointer;box-shadow:0 5px 0 #A87A0C}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #A87A0C}
+.btn.alt{background:#fff;box-shadow:0 5px 0 #9fb3c6}
+.center{align-items:center;justify-content:center;text-align:center;gap:22px}
+#hud{position:absolute;left:0;right:0;top:0;height:76px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.28);z-index:5}
+#hud.hide{display:none}
+#pips{display:flex;gap:12px}
+.pip{padding:9px 18px;border-radius:30px;background:rgba(255,255,255,.14);font-weight:700;font-size:18px;border:2px solid transparent}
+.pip.cur{background:var(--gold);color:#1B1300}.pip.dn{background:var(--ok)}
+#hearts{font-size:34px;color:#ff6b61;letter-spacing:4px}
+#sc{font:700 28px var(--serif);min-width:190px;text-align:right}
+#sc b{color:var(--gold)}
+.m{padding-top:96px;padding-bottom:84px}
+.m h2{font-size:30px;margin-bottom:4px}
+.m .sub{font-size:19px;color:#CFE0F0;margin-bottom:12px}
+#fb{position:absolute;left:60px;right:60px;bottom:14px;min-height:58px;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.12);font-size:20px;line-height:1.3;display:flex;align-items:center;z-index:4}
+#fb.ok{background:#E3F6EA;color:#0C4A29;border-left:8px solid var(--ok)}
+#fb.bad{background:#FDE7E5;color:#7A1510;border-left:8px solid var(--bad)}
+.row{display:flex;gap:30px;flex:1;min-height:0}
+.letter{background:var(--paper);color:var(--tx);border-radius:6px;font-family:var(--serif);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.slot{border:3px dashed #9AAABA;border-radius:8px;padding:6px 12px;font-size:14.5px;line-height:1.3;white-space:pre-line;position:relative;cursor:pointer;flex:1;display:flex;align-items:center;background:#fff}
+.slot .tag{position:absolute;right:8px;top:-3px;background:var(--ok);color:#fff;font:700 13px var(--sans);padding:3px 10px;border-radius:0 0 8px 8px}
+.slot.ok{border:3px solid var(--ok);background:#EDF9F1;cursor:default}
+.slot.sh,.sen.sh,.opt.sh{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.chips{display:flex;flex-direction:column;gap:9px;flex:1}
+.chip{min-height:58px;border:3px solid #fff;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 20px var(--sans);cursor:pointer}
+.chip.sel{background:var(--gold);color:#1B1300;border-color:var(--gold)}
+.chip.used{opacity:.3;cursor:default}
+.sen{display:block;width:100%;text-align:left;font:20px/1.4 var(--serif);color:var(--tx);background:#fff;border:3px solid transparent;border-radius:10px;padding:9px 14px;margin:5px 0;cursor:pointer}
+.sen.bad{background:#FFE3E0;border-color:var(--bad)}.sen.ok{background:#E3F6EA;border-color:var(--ok)}.sen.fx{background:#F1F5F9;border-color:#9AAABA;cursor:default}
+.sen small{display:block;font:700 16px var(--sans);color:var(--ok);margin-top:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.opt{min-height:84px;border:3px solid #fff;border-radius:14px;background:#fff;color:var(--tx);font:19px/1.3 var(--sans);padding:10px 16px;text-align:left;cursor:pointer}
+.opt.ok{background:#C9F0D8;border-color:var(--ok)}.opt.bad{background:#FFD5D1;border-color:var(--bad)}
+.card{background:rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;text-align:left;font-size:21px;line-height:1.4}
+.card b{color:var(--gold)}
+#ov{display:none;position:absolute;inset:0;background:rgba(3,10,18,.8);z-index:9;align-items:center;justify-content:center}
+#ov.on{display:flex}
+#ovb{background:#fff;color:var(--tx);border-radius:20px;padding:36px 54px;text-align:center;width:640px;display:flex;flex-direction:column;gap:18px;align-items:center;animation:pop .3s}
+#ovb h2{font-size:38px}#ovb p{font-size:22px}
+#ovb.ok h2{color:var(--ok)}#ovb.bad h2{color:var(--bad)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.stamp{display:inline-block;border:8px solid var(--stamp);color:var(--stamp);font:900 60px var(--serif);padding:6px 30px;border-radius:10px;transform:rotate(-8deg);animation:st .6s .3s both;letter-spacing:4px;background:rgba(255,255,255,.92)}
+@keyframes st{from{transform:rotate(-8deg) scale(3);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.big{font:900 120px var(--serif);color:var(--gold);line-height:1}
+.rec{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:14px 26px;font-size:24px;width:820px}
+.star{color:var(--gold);font-size:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="hud" class="hide"><div id="pips"></div><div id="hearts"></div><div id="sc"></div></div>
+
+<section id="intro" class="scr center on">
+<svg width="170" height="120" viewBox="0 0 170 120" role="img" aria-label="Amplop surat"><rect x="5" y="15" width="160" height="100" rx="8" fill="#fff"/><path d="M5 20 85 75 165 20" fill="none" stroke="#1D4A72" stroke-width="6"/><circle cx="135" cy="85" r="22" fill="#C92D24"/><text x="135" y="93" font-size="24" font-weight="700" fill="#fff" text-anchor="middle" font-family="Georgia">SR</text></svg>
+<h1 style="font-size:84px;line-height:1">Misi Surat Resmi</h1>
+<p style="font-size:28px;max-width:860px;color:#CFE0F0">Kamu staf baru di Tata Usaha SMA Cendekia. Bedah struktur dan kebahasaan surat sebelum surat dikirim.</p>
+<p style="font-size:20px">Bahasa Indonesia · Kelas XII</p>
+<button class="btn" onclick="go('instr')">Mulai</button>
+</section>
+
+<section id="instr" class="scr center">
+<h1 style="font-size:50px">Cara bermain</h1>
+<div style="display:flex;gap:20px">
+<div class="card" style="width:360px"><b>Misi 1: Struktur surat</b><br>Pilih label, lalu ketuk bagian surat yang cocok.</div>
+<div class="card" style="width:360px"><b>Misi 2: Detektif bahasa</b><br>Ketuk 3 kalimat yang tidak sesuai kaidah surat resmi.</div>
+<div class="card" style="width:360px"><b>Misi 3: Kasus kantor</b><br>Jawab 4 pertanyaan analisis surat dari cerita.</div>
+</div>
+<p style="font-size:22px;max-width:960px">Kamu punya 3 nyawa (♥) tiap misi. Jawaban tepat menambah skor, jawaban salah mengurangi nyawa. Nyawa habis berarti misi diulang.</p>
+<button class="btn" onclick="startM(0)">Mulai Misi 1</button>
+</section>
+
+<section id="m1" class="scr m">
+<h2>Misi 1: Susun struktur surat</h2>
+<p class="sub">Pilih label di kanan, lalu ketuk bagian surat yang sesuai.</p>
+<div class="row"><div class="letter" id="l1" style="width:720px;padding:12px;display:flex;flex-direction:column;gap:6px"></div><div class="chips" id="c1"></div></div>
+</section>
+
+<section id="m2" class="scr m">
+<h2>Misi 2: Detektif bahasa</h2>
+<p class="sub">Ada 3 kalimat yang melanggar kaidah kebahasaan surat resmi. Temukan dan ketuk kalimatnya.</p>
+<div class="letter" id="l2" style="padding:12px 26px;flex:1"></div>
+</section>
+
+<section id="m3" class="scr m">
+<h2>Misi 3: Kasus di meja tata usaha</h2>
+<p class="sub" id="q3n"></p>
+<div class="card" id="q3" style="background:#fff;color:var(--tx);font-family:var(--serif)"></div>
+<div class="opts" id="o3"></div>
+</section>
+
+<section id="hasil" class="scr center">
+<h1 style="font-size:52px">Hasil akhir</h1>
+<div id="rec" style="display:flex;flex-direction:column;gap:12px;align-items:center"></div>
+<button class="btn" onclick="skor()">Lihat skor akhir</button>
+</section>
+
+<section id="skor" class="scr center">
+<h1 style="font-size:44px">Skor akhir</h1>
+<div class="big" id="tot"></div>
+<p id="pct" style="font-size:26px"></p>
+<div id="st"></div>
+<p id="pred" style="font-size:30px;font-family:Georgia,serif"></p>
+<div style="display:flex;gap:18px"><button class="btn" onclick="reset()">Main lagi</button></div>
+</section>
+
+<div id="fb" style="display:none"></div>
+<div id="ov"><div id="ovb"></div></div>
+</div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var S={sc:[0,0,0],h:3,m:0},MAX=[98,90,100],NAMES=['Struktur surat','Detektif bahasa','Kasus kantor'];
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var AC;
+function snd(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var f=ok?[660,880]:[220,160];f.forEach(function(fr,i){var o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'square';o.frequency.value=fr;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.12);o.stop(AC.currentTime+i*.12+.14)})}catch(e){}}
+function total(){return S.sc[0]+S.sc[1]+S.sc[2]}
+function hud(){var p='';for(var i=0;i<3;i++)p+='<div class="pip '+(i==S.m?'cur':i<S.m?'dn':'')+'">'+(i<S.m?'✓ ':'')+'Misi '+(i+1)+'</div>';$('#pips').innerHTML=p;var h='';for(i=0;i<3;i++)h+=i<S.h?'♥':'♡';$('#hearts').innerHTML=h;$('#sc').innerHTML='Skor <b>'+total()+'</b>'}
+function go(id){document.querySelectorAll('.scr').forEach(function(e){e.classList.toggle('on',e.id==id)});var m=/^m\d$/.test(id);$('#hud').classList.toggle('hide',!m);$('#fb').style.display=m?'flex':'none';if(m)fb('Ayo mulai! Baca petunjuk di atas.','')}
+function fb(t,c){var e=$('#fb');e.className=c;e.textContent=t}
+function modal(t,p,b,cb,c){$('#ovb').className=c;$('#ovb').innerHTML='<h2>'+t+'</h2><p>'+p+'</p>';var bt=document.createElement('button');bt.className='btn';bt.textContent=b;bt.onclick=function(){$('#ov').classList.remove('on');cb()};$('#ovb').appendChild(bt);$('#ov').classList.add('on')}
+function lose(){S.h--;hud();return S.h<=0}
+function fail(){snd(0);modal('Misi gagal','Nyawa habis. Pelajari umpan balik, lalu coba lagi.','Ulangi misi',function(){startM(S.m)},'bad')}
+function win(){snd(1);var last=S.m==2;modal('Misi selesai!','Kamu meraih '+S.sc[S.m]+' dari '+MAX[S.m]+' poin.',last?'Lihat hasil akhir':'Lanjut ke Misi '+(S.m+2),function(){last?hasil():startM(S.m+1)},'ok')}
+var INIT=[m1,m2,m3];
+function startM(i){S.m=i;S.h=3;S.sc[i]=0;go('m'+(i+1));hud();INIT[i]()}
+
+/* MISI 1 */
+var P=[
+{k:'kop',l:'Kop surat',t:'SMA NEGERI 1 CENDEKIA\nJl. Merdeka No. 10, Jakarta. Telp. (021) 555-0101',e:'Kop surat memuat identitas instansi: nama, alamat, dan kontak.'},
+{k:'tgl',l:'Tempat dan tanggal',t:'Jakarta, 5 Januari 2026',e:'Tempat dan tanggal menunjukkan kapan dan di mana surat dibuat.'},
+{k:'no',l:'Nomor, lampiran, hal',t:'Nomor : 045/SMA.1/I/2026\nLampiran : 1 berkas\nHal : Permohonan izin kunjungan industri',e:'Bagian ini disebut identitas surat: nomor, lampiran, dan perihal.'},
+{k:'tuj',l:'Alamat tujuan',t:'Yth. Kepala PT Nusa Media\ndi Jakarta',e:'Alamat tujuan menyebut penerima surat, diawali "Yth.".'},
+{k:'sal',l:'Salam pembuka',t:'Dengan hormat,',e:'Salam pembuka mengawali isi surat dengan sopan.'},
+{k:'isi',l:'Isi surat',t:'Sehubungan dengan program pembelajaran kelas XII, kami memohon izin kunjungan industri pada 12 Januari 2026. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.',e:'Isi surat terdiri dari pembuka, isi, dan penutup.'},
+{k:'ttd',l:'Salam penutup dan tanda tangan',t:'Hormat kami,\nKepala Sekolah,\nDrs. Ahmad Fauzi, M.Pd.',e:'Salam penutup diikuti jabatan, tanda tangan, dan nama terang.'}];
+var sel,done,lock;
+function m1(){sel=null;done=0;lock=false;var L=$('#l1');L.innerHTML='';P.forEach(function(p){var d=document.createElement('div');d.className='slot';d.textContent=p.t;d.onclick=function(){slot(p,d)};L.appendChild(d)});var C=$('#c1');C.innerHTML='';shuffle(P).forEach(function(p){var b=document.createElement('button');b.className='chip';b.textContent=p.l;b.onclick=function(){if(b.classList.contains('used'))return;[].forEach.call(C.children,function(x){x.classList.remove('sel')});b.classList.add('sel');sel=p.k;b._p=p;fb('Label dipilih: '+p.l+'. Sekarang ketuk bagian surat yang cocok.','')};b.dataset.k=p.k;C.appendChild(b)})}
+function slot(p,d){if(lock||d.classList.contains('ok'))return;if(!sel){fb('Pilih dulu salah satu label di sebelah kanan.','bad');return}
+if(sel==p.k){S.sc[0]+=14;d.classList.add('ok');var t=document.createElement('span');t.className='tag';t.textContent=p.l;d.appendChild(t);var c=$('#c1 [data-k='+p.k+']');c.classList.remove('sel');c.classList.add('used');sel=null;snd(1);hud();fb('Tepat! +14 poin. '+p.e,'ok');if(++done==P.length){lock=true;setTimeout(win,900)}}
+else{snd(0);d.classList.remove('sh');void d.offsetWidth;d.classList.add('sh');fb('Belum tepat. Bagian ini bukan "'+$('#c1 .sel').textContent+'". Perhatikan fungsi isinya.','bad');if(lose()){lock=true;setTimeout(fail,900)}}}
+
+/* MISI 2 */
+var SN=[
+{t:'Dengan hormat, kami mengajukan permohonan izin pelaksanaan kunjungan industri bagi siswa kelas XII.',e:'Sudah tepat: bahasa baku, sopan, dan lugas.'},
+{x:1,t:'Kegiatan tsb akan dilaksanakan pada Senin, 12 Januari 2026 di PT Nusa Media.',f:'Kegiatan tersebut akan dilaksanakan ...',e:'Singkatan "tsb" tidak lazim. Tulis lengkap: "tersebut".'},
+{t:'Kegiatan ini bertujuan memperkenalkan dunia kerja kepada siswa secara langsung.',e:'Sudah tepat: kalimat efektif dan jelas.'},
+{x:1,t:'Kami harap kalian bisa bantu kami ya, soalnya ini penting banget.',f:'Kami berharap Bapak/Ibu berkenan membantu karena kegiatan ini sangat penting.',e:'Kata sapaan "kalian" dan kata tidak baku ("ya", "banget") tidak sesuai bahasa surat resmi.'},
+{x:1,t:'Pihak sekolah akan membawa para siswa-siswa kelas XII sebanyak 90 orang.',f:'Pihak sekolah akan membawa para siswa kelas XII sebanyak 90 orang.',e:'"para" dan "siswa-siswa" sama-sama jamak (pleonasme). Cukup salah satu.'},
+{t:'Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.',e:'Sudah tepat: kalimat penutup yang sopan.'}];
+var fnd;
+function m2(){fnd=0;lock=false;var L=$('#l2');L.innerHTML='<p style="font-size:16px;color:#4A5B6B;margin-bottom:6px">Hal : Permohonan izin kunjungan industri<br>Yth. Kepala PT Nusa Media</p>';SN.forEach(function(s){var b=document.createElement('button');b.className='sen';b.textContent=s.t;b.onclick=function(){sen(s,b)};L.appendChild(b)})}
+function sen(s,b){if(lock||b.classList.contains('ok')||b.classList.contains('fx'))return;
+if(s.x){fnd++;S.sc[1]+=30;b.className='sen ok';b.innerHTML='';b.appendChild(document.createTextNode(s.t));var sm=document.createElement('small');sm.textContent='Perbaikan: '+s.f;b.appendChild(sm);snd(1);hud();fb('Temuan tepat! +30 poin. '+s.e,'ok');if(fnd==3){lock=true;setTimeout(win,1200)}}
+else{b.className='sen fx';snd(0);fb('Kalimat ini sudah sesuai kaidah. '+s.e,'bad');if(lose()){lock=true;setTimeout(fail,1100)}}}
+
+/* MISI 3 */
+var Q=[
+{s:'Surat dari Dinas Pendidikan tiba. Di bagian atas tertulis: Nomor 421.3/045/DISDIK/2026, Lampiran 1 berkas, Hal Undangan rapat.',q:'Bagian surat yang memuat nomor, lampiran, dan hal disebut ...',o:['Kop surat','Identitas surat','Salam pembuka','Isi surat'],a:1,e:'Nomor, lampiran, dan hal adalah identitas surat.'},
+{s:'Kamu diminta memilih kalimat undangan yang paling sesuai untuk surat resmi tersebut.',q:'Kalimat yang sesuai kaidah kebahasaan surat resmi adalah ...',o:['Datang ya, rapatnya seru kok.','Kami mengundang Bapak/Ibu menghadiri rapat pada Senin, 5 Januari 2026.','Rapat bakal digelar Senin, jangan telat guys.','Kalian wajib dateng ke rapat itu.'],a:1,e:'Kalimat tersebut baku, sopan, lugas, dan efektif.'},
+{s:'Temanmu menulis balasan, tetapi ia bertanya ciri umum bahasa yang harus dipakai.',q:'Ciri bahasa surat resmi yang benar adalah ...',o:['Akrab, singkat, dan memakai bahasa gaul','Puitis dan penuh kiasan','Baku, lugas, sopan, dan efektif','Bebas memakai singkatan pribadi'],a:2,e:'Surat resmi memakai ragam bahasa baku yang lugas, sopan, dan efektif.'},
+{s:'Kepala sekolah akan menandatangani surat balasan. Kamu menyiapkan bagian akhir surat.',q:'Susunan bagian penutup yang tepat setelah "Hormat kami," adalah ...',o:['Nama terang, tanda tangan, jabatan','Tanda tangan, nama terang, jabatan','Jabatan, tanda tangan, lalu nama terang','Hanya nama terang tanpa jabatan'],a:2,e:'Urutannya: salam penutup, jabatan, tanda tangan, nama terang.'}];
+var qi,qs;
+function m3(){qi=0;lock=false;q3()}
+function q3(){var q=Q[qi];$('#q3n').textContent='Pertanyaan '+(qi+1)+' dari '+Q.length;$('#q3').innerHTML='<p style="font-size:19px;color:#4A5B6B;margin-bottom:8px">'+q.s+'</p><p style="font-size:24px"><b style="color:var(--ink)">'+q.q+'</b></p>';var O=$('#o3');O.innerHTML='';lock=false;fb('Pilih jawaban yang paling tepat.','');shuffle(q.o.map(function(t,i){return{t:t,i:i}})).forEach(function(x){var b=document.createElement('button');b.className='opt';b.textContent=x.t;b.onclick=function(){ans(q,x.i,b)};O.appendChild(b)})}
+function ans(q,i,b){if(lock)return;lock=true;var ok=i==q.a,out=false;
+if(ok){S.sc[2]+=25;b.classList.add('ok');snd(1);hud();fb('Benar! +25 poin. '+q.e,'ok')}
+else{b.classList.add('bad','sh');snd(0);out=lose();fb('Belum tepat. '+q.e,'bad')}
+setTimeout(function(){if(out){fail();return}var nx=document.createElement('button');nx.className='btn';nx.style.cssText='position:absolute;right:60px;bottom:84px;z-index:6';nx.textContent=qi<Q.length-1?'Pertanyaan berikutnya':'Selesaikan misi';nx.onclick=function(){nx.remove();if(qi<Q.length-1){qi++;q3()}else win()};$('#m3').appendChild(nx)},700)}
+
+/* HASIL */
+function stars(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'☆';return s}
+function hasil(){go('hasil');var R=$('#rec');R.innerHTML='';for(var i=0;i<3;i++){var p=S.sc[i]/MAX[i],n=p>=.85?3:p>=.6?2:1;R.innerHTML+='<div class="rec"><span>Misi '+(i+1)+': '+NAMES[i]+'</span><span><b>'+S.sc[i]+'</b> / '+MAX[i]+' <span class="star">'+stars(n)+'</span></span></div>'}}
+function skor(){go('skor');var M=MAX[0]+MAX[1]+MAX[2],t=total(),p=Math.round(t/M*100);$('#tot').textContent=t;$('#pct').textContent='dari '+M+' poin ('+p+'%)';var n=p>=85?3:p>=65?2:1;$('#st').innerHTML='<span class="star" style="font-size:54px">'+stars(n)+'</span>';$('#pred').textContent=p>=85?'Staf Teladan: kamu menguasai struktur dan kebahasaan surat resmi!':p>=65?'Staf Cakap: tinggal sedikit lagi, ulangi untuk skor sempurna.':'Staf Magang: pelajari lagi materinya, lalu coba kembali.';var o=$('#st');var st=document.createElement('div');st.innerHTML='<span class="stamp">'+(p>=65?'DISETUJUI':'REVISI')+'</span>';st.style.marginTop='6px';o.appendChild(st);snd(p>=65)}
+function reset(){S.sc=[0,0,0];go('intro')}
+</script>
+</body>
+</html>
